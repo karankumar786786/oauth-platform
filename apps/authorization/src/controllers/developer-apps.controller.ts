@@ -1,8 +1,7 @@
 import type { Request, Response } from "express";
-import { Client } from "@oauth/db";
+import { Client } from "../models";
 import { CLIENT_TYPES } from "@oauth/constants";
-import { badRequest, notFound, unauthorized } from "@oauth/shared";
-import { randomToken, sha256 } from "../lib";
+import { badRequest, notFound, randomToken, sha256, unauthorized } from "@oauth/shared";
 import type { CreateClientInput, UpdateClientInput } from "../schemas";
 
 type ClientRecord = {

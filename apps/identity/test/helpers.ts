@@ -2,108 +2,31 @@ import { connectMongo, disconnectMongo, mongoose, resetTestDatabase } from "@oau
 import { Session, User } from "../src/models";
 import { app } from "../src/app";
 import { config } from "../src/config";
+import { TestClient, listenOnRandomPort } from "@oauth/shared/testing";
 
-// Typed from app.listen itself, so it always matches whichever http types Express uses
-let server: ReturnType<typeof app.listen> | undefined;
-let baseUrl = "";
+export { TestClient };
+
+let running: Awaited<ReturnType<typeof listenOnRandomPort>> | undefined;
 
 // Connects to the test DB, wipes it, and starts the app on a random free port.
 // Safe to call from every test file: it only does the work once per run.
 export async function startTestServer(): Promise<string> {
-    if (server) return baseUrl;
+    if (running) return running.baseUrl;
 
     await connectMongo(config.MONGO_URI, config.MONGO_DB);
     // Refuses anything but a *_test database, empties it, and builds unique/TTL indexes
     await resetTestDatabase([User, Session]);
     await mongoose.connection.collection("rateLimits").deleteMany({});
 
-    const listening = app.listen(0);
-    await new Promise<void>((resolve) => listening.once("listening", () => resolve()));
-    server = listening;
-    const address = listening.address();
-    if (!address || typeof address === "string") throw new Error("Could not read test server port");
-    baseUrl = `http://127.0.0.1:${address.port}`;
-    return baseUrl;
+    running = await listenOnRandomPort(app);
+    return running.baseUrl;
 }
 
 export async function stopTestServer() {
-    if (!server) return;
-    // fetch keeps connections alive; close them or server.close() waits forever
-    server.closeAllConnections();
-    await new Promise<void>((resolve) => server!.close(() => resolve()));
-    server = undefined;
+    if (!running) return;
+    await running.stop();
+    running = undefined;
     await disconnectMongo();
-}
-
-export type ApiResponse = {
-    status: number;
-    body: any;
-    headers: Headers;
-};
-
-// A tiny HTTP client that keeps cookies between calls, like a browser would.
-export class TestClient {
-    private cookies = new Map<string, string>();
-
-    constructor(private readonly base: string) {}
-
-    get sessionCookie(): string | undefined {
-        return this.cookies.get("sid");
-    }
-
-    setCookie(name: string, value: string) {
-        this.cookies.set(name, value);
-    }
-
-    async request(
-        method: string,
-        path: string,
-        options: { json?: unknown; headers?: Record<string, string>; rawBody?: string } = {},
-    ): Promise<ApiResponse> {
-        const headers: Record<string, string> = { ...options.headers };
-        if (this.cookies.size > 0) {
-            headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
-        }
-
-        let body: string | undefined = options.rawBody;
-        if (options.json !== undefined) {
-            headers["content-type"] ??= "application/json";
-            body = JSON.stringify(options.json);
-        }
-
-        const res = await fetch(`${this.base}${path}`, { method, headers, body, redirect: "manual" });
-
-        for (const setCookie of res.headers.getSetCookie()) {
-            const [pair = ""] = setCookie.split(";");
-            const eq = pair.indexOf("=");
-            const name = pair.slice(0, eq).trim();
-            const value = pair.slice(eq + 1).trim();
-            if (value === "" || /expires=thu, 01 jan 1970/i.test(setCookie)) this.cookies.delete(name);
-            else this.cookies.set(name, value);
-        }
-
-        const text = await res.text();
-        let parsed: unknown = text;
-        try {
-            parsed = text ? JSON.parse(text) : undefined;
-        } catch {
-            // not JSON, keep text
-        }
-        return { status: res.status, body: parsed, headers: res.headers };
-    }
-
-    get(path: string) {
-        return this.request("GET", path);
-    }
-    post(path: string, json?: unknown) {
-        return this.request("POST", path, json === undefined ? {} : { json });
-    }
-    patch(path: string, json: unknown) {
-        return this.request("PATCH", path, { json });
-    }
-    delete(path: string) {
-        return this.request("DELETE", path);
-    }
 }
 
 let counter = 0;

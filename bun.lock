@@ -32,6 +32,21 @@
         "typescript": "^5",
       },
     },
+    "apps/authorization": {
+      "name": "@oauth/authorization",
+      "dependencies": {
+        "@oauth/constants": "workspace:*",
+        "@oauth/mongo": "workspace:*",
+        "@oauth/shared": "workspace:*",
+        "cookie-parser": "^1.4.7",
+        "express": "^5.3.0",
+        "zod": "^4.6.7",
+      },
+      "devDependencies": {
+        "@types/cookie-parser": "^1.4.10",
+        "@types/express": "^5.0.6",
+      },
+    },
     "apps/identity": {
       "name": "@oauth/identity",
       "dependencies": {
@@ -50,13 +65,6 @@
     },
     "packages/constants": {
       "name": "@oauth/constants",
-    },
-    "packages/db": {
-      "name": "@oauth/db",
-      "dependencies": {
-        "@oauth/constants": "workspace:*",
-        "mongoose": "^9.13.5",
-      },
     },
     "packages/mongo": {
       "name": "@oauth/mongo",
@@ -280,9 +288,9 @@
 
     "@oauth/auth-ui": ["@oauth/auth-ui@workspace:apps/auth-ui"],
 
-    "@oauth/constants": ["@oauth/constants@workspace:packages/constants"],
+    "@oauth/authorization": ["@oauth/authorization@workspace:apps/authorization"],
 
-    "@oauth/db": ["@oauth/db@workspace:packages/db"],
+    "@oauth/constants": ["@oauth/constants@workspace:packages/constants"],
 
     "@oauth/identity": ["@oauth/identity@workspace:apps/identity"],
 

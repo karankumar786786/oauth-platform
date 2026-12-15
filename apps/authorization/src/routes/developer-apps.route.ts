@@ -7,16 +7,19 @@ import {
     deleteClient,
     rotateClientSecret,
 } from "../controllers";
-import { requireAuth, validate } from "../middleware";
+import { validate } from "@oauth/shared";
+import { requireUser } from "../middleware";
 import { createClientSchema, updateClientSchema } from "../schemas";
 
-export const devRouter = Router();
+export const developerAppsRouter = Router();
 
-devRouter.use(requireAuth);          // is router ke saare routes ko login chahiye
+// Phase 0: signed-in Latch user via the identity session cookie.
+// Phase 5: replaced by a Bearer token with scope developer.clients from the developer console.
+developerAppsRouter.use(requireUser);
 
-devRouter.post("/apps", validate(createClientSchema), createClient);
-devRouter.get("/apps", listClients);
-devRouter.get("/apps/:clientId", getClient);
-devRouter.patch("/apps/:clientId", validate(updateClientSchema), updateClient);
-devRouter.delete("/apps/:clientId", deleteClient);
-devRouter.post("/apps/:clientId/rotate-secret", rotateClientSecret);
+developerAppsRouter.post("/apps", validate(createClientSchema), createClient);
+developerAppsRouter.get("/apps", listClients);
+developerAppsRouter.get("/apps/:clientId", getClient);
+developerAppsRouter.patch("/apps/:clientId", validate(updateClientSchema), updateClient);
+developerAppsRouter.delete("/apps/:clientId", deleteClient);
+developerAppsRouter.post("/apps/:clientId/rotate-secret", rotateClientSecret);

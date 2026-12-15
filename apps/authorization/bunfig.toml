@@ -1,3 +1,5 @@
 [test]
 # Runs before any test file is loaded, so env overrides are in place before src/config.ts reads them
 preload = ["./test/setup.ts"]
+# Tests talk to a remote MongoDB Atlas cluster; the 5 s default is too tight on a slow network
+timeout = 20000

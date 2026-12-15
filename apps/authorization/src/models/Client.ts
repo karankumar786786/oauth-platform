@@ -1,4 +1,5 @@
-import mongoose from "mongoose";
+// One shared mongoose instance (from @oauth/mongo) so models use the connection it opens
+import { mongoose } from "@oauth/mongo";
 import { CLIENT_TYPES } from "@oauth/constants";
 
 const clientSchema = new mongoose.Schema({
@@ -13,7 +14,7 @@ const clientSchema = new mongoose.Schema({
     },
     ownerId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
+        // A user id from the identity service. No `ref`: users live in another service's database.
         required: true,
         index: true,
     },
