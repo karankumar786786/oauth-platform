@@ -1,6 +1,6 @@
 import { SESSION_COOKIE } from "@oauth/constants";
 import { Session } from "@oauth/db";
-import { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { hashToken, SESSION_COOKIE_OPTIONS } from "../lib/session-token";
 
 export async function loadSession(
