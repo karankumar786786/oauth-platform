@@ -1,23 +1,15 @@
-// Preloaded by bun test (see bunfig.toml). Points the app at a separate test database
+// Preloaded by bun test (see bunfig.toml). Points the service at its own *_test database
 // so tests can freely create and wipe data without touching development data.
 import { afterAll } from "bun:test";
 
-function testDatabaseUri(): string {
-    if (process.env.MONGO_URI_TEST) {
-        return process.env.MONGO_URI_TEST;
-    }
-    const devUri = process.env.MONGO_URI;
-    if (!devUri) {
-        throw new Error("Set MONGO_URI (or MONGO_URI_TEST) in apps/auth-server/.env to run tests");
-    }
-    // Same cluster and credentials, different database: .../oauth → .../oauth_test
-    const url = new URL(devUri);
-    url.pathname = "/oauth_test";
-    return url.toString();
+if (!process.env.MONGO_URI) {
+    throw new Error("Set MONGO_URI in apps/identity/.env to run tests");
 }
 
 process.env.NODE_ENV = "test";
-process.env.MONGO_URI = testDatabaseUri();
+process.env.MONGO_DB = "latch_identity_test";
+// Fixed key for tests; real runs read it from .env
+process.env.INTERNAL_API_KEY = "test-internal-key-0123456789abcdef0123456789";
 // High limit so normal tests never trip the login/signup rate limiter
 process.env.LOGIN_RATE_LIMIT_MAX = "10000";
 

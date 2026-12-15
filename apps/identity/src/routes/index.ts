@@ -1,17 +1,23 @@
 import { Router } from "express";
+import { requireInternalKey, requireJsonAndOrigin } from "@oauth/shared";
 import { healthRouter } from "./health.route";
 import { authRouter } from "./auth.route";
-import { devRouter } from "./dev.route";
-import { requireJsonAndOrigin } from "../middleware";
+import { getUserForService, resolveSession } from "../controllers";
+import { config } from "../config";
 
-// JSON API used by our own React auth-ui. Cookie-authenticated, so CSRF-checked.
-const apiRouter = Router();
-apiRouter.use(requireJsonAndOrigin);
-apiRouter.use("/auth", authRouter);   // /api/auth/signup, /login, /me, /logout
-apiRouter.use("/dev", devRouter);     // /api/dev/apps...
+// Public JSON API for accounts-web (proxied as /api/identity/*). Cookie-authenticated → CSRF-checked.
+const identityApi = Router();
+identityApi.use(requireJsonAndOrigin(config.allowedOrigins));
+identityApi.use("/", authRouter); // /api/identity/signup, /login, /me, /logout
+
+// Service-to-service API. accounts-web never proxies /internal, and every call needs the key.
+const internalApi = Router();
+internalApi.use(requireInternalKey(config.INTERNAL_API_KEY));
+internalApi.post("/sessions/resolve", resolveSession);
+internalApi.get("/users/:userId", getUserForService);
 
 export const masterRouter = Router();
 
 masterRouter.use("/health", healthRouter);
-masterRouter.use("/api", apiRouter);
-// Phase 3+: OAuth/OIDC standard endpoints stay at the root (/oauth/*, /.well-known/*, /userinfo)
+masterRouter.use("/api/identity", identityApi);
+masterRouter.use("/internal", internalApi);

@@ -24,6 +24,12 @@ export async function disconnectMongo() {
     await mongoose.disconnect();
 }
 
+// Strict 24-hex check. mongoose.isValidObjectId also accepts any 12-character string,
+// which would let ids like "aaaaaaaaaaaa" through to queries.
+export function isValidObjectId(value: string): boolean {
+    return /^[0-9a-f]{24}$/i.test(value);
+}
+
 export function currentDatabaseName(): string | undefined {
     return mongoose.connection.db?.databaseName;
 }

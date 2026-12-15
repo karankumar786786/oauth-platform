@@ -1,4 +1,5 @@
-import { Client, Session, User, connectDB, currentDatabaseName, disconnectDB } from "@oauth/db";
+import { connectMongo, disconnectMongo, mongoose, resetTestDatabase } from "@oauth/mongo";
+import { Session, User } from "../src/models";
 import { app } from "../src/app";
 import { config } from "../src/config";
 
@@ -11,16 +12,10 @@ let baseUrl = "";
 export async function startTestServer(): Promise<string> {
     if (server) return baseUrl;
 
-    await connectDB(config.MONGO_URI);
-
-    const dbName = currentDatabaseName();
-    if (!dbName?.endsWith("_test")) {
-        throw new Error(`Refusing to wipe database "${dbName}": tests only run against a *_test database`);
-    }
-
-    await Promise.all([User.deleteMany({}), Session.deleteMany({}), Client.deleteMany({})]);
-    // Make sure unique / TTL indexes exist before tests rely on them (e.g. duplicate email → 409)
-    await Promise.all([User.init(), Session.init(), Client.init()]);
+    await connectMongo(config.MONGO_URI, config.MONGO_DB);
+    // Refuses anything but a *_test database, empties it, and builds unique/TTL indexes
+    await resetTestDatabase([User, Session]);
+    await mongoose.connection.collection("rateLimits").deleteMany({});
 
     const listening = app.listen(0);
     await new Promise<void>((resolve) => listening.once("listening", () => resolve()));
@@ -33,9 +28,11 @@ export async function startTestServer(): Promise<string> {
 
 export async function stopTestServer() {
     if (!server) return;
+    // fetch keeps connections alive; close them or server.close() waits forever
+    server.closeAllConnections();
     await new Promise<void>((resolve) => server!.close(() => resolve()));
     server = undefined;
-    await disconnectDB();
+    await disconnectMongo();
 }
 
 export type ApiResponse = {
@@ -122,8 +119,8 @@ export const PASSWORD = "password123";
 export async function loggedInClient(base: string, prefix = "user"): Promise<{ client: TestClient; email: string }> {
     const client = new TestClient(base);
     const email = uniqueEmail(prefix);
-    await client.post("/api/auth/signup", { email, password: PASSWORD });
-    const res = await client.post("/api/auth/login", { email, password: PASSWORD });
+    await client.post("/api/identity/signup", { email, password: PASSWORD });
+    const res = await client.post("/api/identity/login", { email, password: PASSWORD });
     if (res.status !== 200) throw new Error(`login failed in test helper: ${res.status}`);
     return { client, email };
 }
