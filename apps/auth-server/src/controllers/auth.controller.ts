@@ -51,3 +51,28 @@ export async function login(req:Request,res:Response) {
 
   return res.json({ id: user._id.toString(), email: user.email, name: user.name });
 }
+
+export async function me(req: Request, res: Response) {
+  if (!req.user) {
+    throw unauthorized();
+  }
+  const user = await User.findById(req.user.id).lean();
+  if (!user) {
+    throw unauthorized();
+  }
+  return res.json({
+    id: user._id.toString(),
+    email: user.email,
+    name: user.name,
+    emailVerified: user.emailVerified,
+  });
+}
+
+export async function logout(req: Request, res: Response) {
+  const token: unknown = req.cookies?.[SESSION_COOKIE];
+  if (typeof token === "string" && token.length > 0) {
+    await Session.deleteOne({ tokenHash: hashToken(token) });
+  }
+  res.clearCookie(SESSION_COOKIE, SESSION_COOKIE_OPTIONS);
+  return res.status(204).end();
+}

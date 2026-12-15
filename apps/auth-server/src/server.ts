@@ -3,6 +3,7 @@ import express from "express";
 import {masterRouter} from "./routes";
 import {connectDB} from "@oauth/db";
 import { errorHandler, notFoundHandler } from "@oauth/shared";
+import { loadSession } from "./middleware";
 
 
 const app = express();
@@ -10,6 +11,7 @@ const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
+app.use(loadSession);
 
 app.use("/",masterRouter);
 
