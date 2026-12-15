@@ -8,7 +8,7 @@ const sessionSchema = new mongoose.Schema({
     },
     userId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref:"Users",
+        ref:"User",
         required: true,
         index: true
     },
@@ -18,4 +18,7 @@ const sessionSchema = new mongoose.Schema({
     }
 },{timestamps: true});
 
-export const Session = mongoose.model("Sessions",sessionSchema);
+// TTL index: MongoDB deletes the document once expiresAt has passed
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+export const Session = mongoose.model("Session",sessionSchema);

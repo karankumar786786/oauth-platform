@@ -9,7 +9,7 @@ export async function signup(req: Request, res: Response) {
   try {
     const user = await User.create({ email, passwordHash, name });
     return res.status(201).json({
-      id: user._id,
+      id: user._id.toString(),
       email: user.email,
       name: user.name,
     });
