@@ -26,9 +26,9 @@ export function SignupForm({ returnTo }: { returnTo: string }) {
     setError(undefined);
     setBusy(true);
     try {
-      await api.post("/api/auth/signup", { email, password, ...(name ? { name } : {}) });
+      await api.post("/api/identity/signup", { email, password, ...(name ? { name } : {}) });
       // sign the new account straight in, then continue where they were going
-      await api.post("/api/auth/login", { email, password });
+      await api.post("/api/identity/login", { email, password });
       if (isServerPath(returnTo)) {
         window.location.assign(returnTo);
       } else {

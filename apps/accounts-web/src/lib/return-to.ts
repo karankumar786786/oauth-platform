@@ -9,7 +9,7 @@ export function safeReturnTo(value: string | string[] | undefined | null, fallba
   return v;
 }
 
-// /oauth/* lives on auth-server, so it needs a full page load, not client-side routing
+// /oauth/* lives on the authorization service, so it needs a full page load, not client-side routing
 export function isServerPath(path: string): boolean {
   return path.startsWith("/oauth/");
 }

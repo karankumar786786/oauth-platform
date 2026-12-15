@@ -1,4 +1,4 @@
-// Browser-side fetch wrapper for our own /api (rewritten to auth-server by next.config.ts).
+// Browser-side fetch wrapper for our own /api (rewritten to the identity service by next.config.ts).
 // Same origin, so the session cookie goes along automatically; errors arrive in the
 // server's one shape: { error, error_description, details }.
 

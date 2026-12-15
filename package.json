@@ -6,11 +6,12 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:auth": "bun --filter @oauth/auth-server dev",
-    "dev:ui": "bun --filter @oauth/auth-ui dev",
+    "dev:identity": "bun --filter @oauth/identity dev",
+    "dev:authorization": "bun --filter @oauth/authorization dev",
+    "dev:accounts": "bun --filter @oauth/accounts-web dev",
+    "build:accounts": "bun --filter @oauth/accounts-web build",
     "typecheck": "bun --filter '*' typecheck",
-    "test": "bun --filter @oauth/auth-server test",
-    "build:ui": "bun --filter @oauth/auth-ui build"
+    "test": "bun --filter @oauth/identity test && bun --filter @oauth/authorization test"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

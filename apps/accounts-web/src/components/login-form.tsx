@@ -23,7 +23,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
     setError(undefined);
     setBusy(true);
     try {
-      await api.post("/api/auth/login", { email: form.get("email"), password: form.get("password") });
+      await api.post("/api/identity/login", { email: form.get("email"), password: form.get("password") });
       if (isServerPath(returnTo)) {
         window.location.assign(returnTo);
       } else {

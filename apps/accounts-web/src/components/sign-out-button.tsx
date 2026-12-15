@@ -11,7 +11,7 @@ export function SignOutButton() {
 
   async function signOut() {
     setBusy(true);
-    await api.post("/api/auth/logout");
+    await api.post("/api/identity/logout");
     router.replace("/login");
     router.refresh();
   }

@@ -1,5 +1,5 @@
 {
-  "name": "@oauth/auth-ui",
+  "name": "@oauth/accounts-web",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
