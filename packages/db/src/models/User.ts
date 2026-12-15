@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
             unique: true,
             trim:true,
             lowercase:true,
+            index: true
         },
         passwordHash:{
             type: String,
@@ -28,6 +29,6 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-export const User = mongoose.model("User",userSchema);
+export const User = mongoose.model("Users",userSchema);
 
 export type UserDoc = mongoose.InferSchemaType<typeof userSchema>
