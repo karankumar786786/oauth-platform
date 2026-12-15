@@ -1,5 +1,5 @@
 import { connectMongo, disconnectMongo, mongoose, resetTestDatabase } from "@oauth/mongo";
-import { LoginThrottle, LoginTransaction, OneTimeCode, Session, User } from "../src/models";
+import { LoginThrottle, LoginTransaction, OneTimeCode, RecoveryRequest, Session, User } from "../src/models";
 import { app } from "../src/app";
 import { config } from "../src/config";
 import { TestClient, listenOnRandomPort } from "@oauth/shared/testing";
@@ -17,7 +17,7 @@ export async function startTestServer(): Promise<string> {
 
     await connectMongo(config.MONGO_URI, config.MONGO_DB);
     // Refuses anything but a *_test database, empties it, and builds unique/TTL indexes
-    await resetTestDatabase([User, Session, LoginTransaction, LoginThrottle, OneTimeCode]);
+    await resetTestDatabase([User, Session, LoginTransaction, LoginThrottle, OneTimeCode, RecoveryRequest]);
     await mongoose.connection.collection("rateLimits").deleteMany({});
 
     running = await listenOnRandomPort(app);

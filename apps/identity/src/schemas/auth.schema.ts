@@ -37,3 +37,14 @@ export const phoneSchema = z.object({
         .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "Use international format, e.g. +919876543210")),
 });
 export type PhoneInput = z.infer<typeof phoneSchema>;
+
+// Forgot password
+export const recoveryStartSchema = z.object({ email });
+export type RecoveryStartInput = z.infer<typeof recoveryStartSchema>;
+
+export const recoveryCompleteSchema = z.object({
+    recovery_id: z.string().min(1).max(100),
+    code: codeSchema.shape.code,
+    new_password: newPassword,
+});
+export type RecoveryCompleteInput = z.infer<typeof recoveryCompleteSchema>;

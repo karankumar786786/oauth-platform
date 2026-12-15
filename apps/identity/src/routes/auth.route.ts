@@ -11,9 +11,19 @@ import {
     verifyEmail,
     startPhoneVerification,
     verifyPhone,
+    startRecovery,
+    completeRecovery,
 } from "../controllers";
 import { requireAuth } from "../middleware";
-import { codeSchema, loginPasswordSchema, loginStartSchema, phoneSchema, signupSchema } from "../schemas";
+import {
+    codeSchema,
+    loginPasswordSchema,
+    loginStartSchema,
+    phoneSchema,
+    recoveryCompleteSchema,
+    recoveryStartSchema,
+    signupSchema,
+} from "../schemas";
 import { config } from "../config";
 
 export const authRouter = Router();
@@ -38,3 +48,7 @@ authRouter.post("/email/verification", requireAuth, perUserSends("email-code"), 
 authRouter.post("/email/verify", requireAuth, validate(codeSchema), verifyEmail);
 authRouter.post("/phone", requireAuth, perUserSends("sms-code"), validate(phoneSchema), startPhoneVerification);
 authRouter.post("/phone/verify", requireAuth, validate(codeSchema), verifyPhone);
+
+// Forgot password (signed-out). Per IP, like sign-in: each start may send an email.
+authRouter.post("/recovery/start", perIp("recovery-start"), validate(recoveryStartSchema), startRecovery);
+authRouter.post("/recovery/complete", perIp("recovery"), validate(recoveryCompleteSchema), completeRecovery);
