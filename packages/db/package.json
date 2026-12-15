@@ -7,6 +7,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@oauth/constants": "workspace:*",
     "mongoose": "^9.13.5"
   }
 }
