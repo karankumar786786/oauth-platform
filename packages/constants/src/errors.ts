@@ -1,0 +1,13 @@
+// Every error code the API can return. Values follow RFC 6749 naming (snake_case)
+// so OAuth endpoints and our own endpoints share one error format.
+export const ERROR_CODES = {
+    INVALID_REQUEST: "invalid_request",
+    INVALID_CREDENTIALS: "invalid_credentials",
+    UNAUTHENTICATED: "unauthenticated",
+    FORBIDDEN: "forbidden",
+    NOT_FOUND: "not_found",
+    EMAIL_ALREADY_EXISTS: "email_already_exists",
+    SERVER_ERROR: "server_error",
+} as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

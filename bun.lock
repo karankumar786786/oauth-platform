@@ -12,7 +12,9 @@
     "apps/auth-server": {
       "name": "@oauth/auth-server",
       "dependencies": {
+        "@oauth/constants": "workspace:*",
         "@oauth/db": "workspace:*",
+        "@oauth/shared": "workspace:*",
         "cookie-parser": "^1.4.7",
         "express": "^5.3.0",
         "express-zod-safe": "^3.2.1",
@@ -23,10 +25,22 @@
         "@types/express": "^5.0.6",
       },
     },
+    "packages/constants": {
+      "name": "@oauth/constants",
+    },
     "packages/db": {
       "name": "@oauth/db",
       "dependencies": {
         "mongoose": "^9.13.5",
+      },
+    },
+    "packages/shared": {
+      "name": "@oauth/shared",
+      "dependencies": {
+        "@oauth/constants": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/express": "^5",
       },
     },
   },
@@ -35,7 +49,11 @@
 
     "@oauth/auth-server": ["@oauth/auth-server@workspace:apps/auth-server"],
 
+    "@oauth/constants": ["@oauth/constants@workspace:packages/constants"],
+
     "@oauth/db": ["@oauth/db@workspace:packages/db"],
+
+    "@oauth/shared": ["@oauth/shared@workspace:packages/shared"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

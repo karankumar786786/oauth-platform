@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import { LoginInput, SignupInput } from "../schemas/auth.schema";
 import { Session, User } from "@oauth/db";
-import { generateSessionToken, hashToken, SESSION_COOKIE, SESSION_TTL_MS } from "../lib/session-token";
+import { ERROR_CODES, SESSION_COOKIE, SESSION_TTL_MS } from "@oauth/constants";
+import { conflict, unauthorized } from "@oauth/shared";
+import { generateSessionToken, hashToken, SESSION_COOKIE_OPTIONS } from "../lib/session-token";
 
 export async function signup(req: Request, res: Response) {
   const { email, password, name } = req.body as SignupInput;
@@ -15,7 +17,7 @@ export async function signup(req: Request, res: Response) {
     });
   } catch (error) {
     if (isDuplicateKeyError(error)) {
-      return res.status(409).json({ error: "email_already_exists" });
+      throw conflict("An account with this email already exists", { code: ERROR_CODES.EMAIL_ALREADY_EXISTS });
     }
     throw error; 
   }
@@ -36,7 +38,7 @@ export async function login(req:Request,res:Response) {
   ? await Bun.password.verify(password,user.passwordHash)
   : false;
   if (!user || !valid) {
-    return res.status(401).json({ error: "invalid_credentials" });
+    throw unauthorized("Invalid email or password", { code: ERROR_CODES.INVALID_CREDENTIALS });
   }
   const token = generateSessionToken();
   await Session.create({
@@ -45,13 +47,7 @@ export async function login(req:Request,res:Response) {
     expiresAt: new Date(Date.now() + SESSION_TTL_MS),
   });
 
-  res.cookie(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_TTL_MS,
-    path: "/",
-  });
+  res.cookie(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
 
   return res.json({ id: user._id.toString(), email: user.email, name: user.name });
 }

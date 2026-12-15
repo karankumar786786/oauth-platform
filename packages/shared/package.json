@@ -1,0 +1,15 @@
+{
+  "name": "@oauth/shared",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@oauth/constants": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/express": "^5"
+  }
+}

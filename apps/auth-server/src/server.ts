@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import {masterRouter} from "./routes";
 import {connectDB} from "@oauth/db";
+import { errorHandler, notFoundHandler } from "@oauth/shared";
 
 
 const app = express();
@@ -11,6 +12,10 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use("/",masterRouter);
+
+// must stay last: unknown routes → 404, then every thrown error → one JSON format
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 
 ;(async ()=>{
