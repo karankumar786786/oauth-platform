@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { Client } from "@oauth/db";
 import { CLIENT_TYPES } from "@oauth/constants";
-import { notFound, unauthorized } from "@oauth/shared";
+import { badRequest, notFound, unauthorized } from "@oauth/shared";
 import { randomToken, sha256 } from "../lib";
-import type { CreateClientInput } from "../schemas";
+import type { CreateClientInput, UpdateClientInput } from "../schemas";
 
 type ClientRecord = {
     clientId: string;
@@ -76,4 +76,67 @@ export async function getClient(req: Request, res: Response) {
     }
 
     return res.json(toClientResponse(client));
+}
+
+export async function updateClient(req: Request, res: Response) {
+    const ownerId = currentUserId(req);
+    const body = req.body as UpdateClientInput;
+
+    // Only the fields that were sent go into $set (snake_case API → camelCase DB)
+    const changes: Record<string, unknown> = {};
+    if (body.name !== undefined) changes.name = body.name;
+    if (body.redirect_uris !== undefined) changes.redirectUris = [...new Set(body.redirect_uris)];
+    if (body.scopes !== undefined) changes.allowedScopes = [...new Set(body.scopes)];
+
+    // Find + ownership check + update in one atomic query
+    const client = await Client.findOneAndUpdate(
+        { clientId: req.params.clientId, ownerId },
+        { $set: changes },
+        { returnDocument: "after", runValidators: true },
+    ).lean();
+
+    if (!client) {
+        throw notFound("App not found");
+    }
+
+    return res.json(toClientResponse(client));
+}
+
+export async function deleteClient(req: Request, res: Response) {
+    const ownerId = currentUserId(req);
+
+    const result = await Client.deleteOne({ clientId: req.params.clientId, ownerId });
+
+    if (result.deletedCount === 0) {
+        throw notFound("App not found");
+    }
+
+    // TODO(Phase 6): also delete this client's consents and revoke its refresh tokens
+    return res.status(204).end();
+}
+
+export async function rotateClientSecret(req: Request, res: Response) {
+    const ownerId = currentUserId(req);
+
+    const client = await Client.findOne({ clientId: req.params.clientId, ownerId }).lean();
+
+    if (!client) {
+        throw notFound("App not found");
+    }
+    if (client.type !== CLIENT_TYPES.CONFIDENTIAL) {
+        throw badRequest("Public clients do not have a secret");
+    }
+
+    const clientSecret = randomToken(32);
+
+    // The old secret stops working immediately (no grace period yet)
+    await Client.updateOne(
+        { _id: client._id },
+        { $set: { clientSecretHash: sha256(clientSecret) } },
+    );
+
+    return res.json({
+        client_id: client.clientId,
+        client_secret: clientSecret, // shown once, like on create
+    });
 }

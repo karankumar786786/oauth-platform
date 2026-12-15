@@ -1,7 +1,14 @@
 import { Router } from "express";
-import { createClient, listClients, getClient } from "../controllers";
+import {
+    createClient,
+    listClients,
+    getClient,
+    updateClient,
+    deleteClient,
+    rotateClientSecret,
+} from "../controllers";
 import { requireAuth, validate } from "../middleware";
-import { createClientSchema } from "../schemas";
+import { createClientSchema, updateClientSchema } from "../schemas";
 
 export const devRouter = Router();
 
@@ -10,3 +17,6 @@ devRouter.use(requireAuth);          // is router ke saare routes ko login chahi
 devRouter.post("/apps", validate(createClientSchema), createClient);
 devRouter.get("/apps", listClients);
 devRouter.get("/apps/:clientId", getClient);
+devRouter.patch("/apps/:clientId", validate(updateClientSchema), updateClient);
+devRouter.delete("/apps/:clientId", deleteClient);
+devRouter.post("/apps/:clientId/rotate-secret", rotateClientSecret);
