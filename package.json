@@ -1,21 +1,16 @@
 {
   "name": "oauth-platform",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev:auth": "bun --filter @auth/auth-server dev",
+    "typecheck": "bun --filter '*' typecheck"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.29.0",
-      "onFail": "download"
-    }
-  },
-  "packageManager": "pnpm@12.29.0",
-  "type": "module"
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
 }

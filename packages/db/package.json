@@ -1,0 +1,12 @@
+{
+  "name": "@oauth/db",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "mongoose": "^9.13.5"
+  }
+}
