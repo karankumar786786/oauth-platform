@@ -37,5 +37,8 @@ export const forbidden = (message = "Not allowed", opts: FactoryOptions = {}) =>
 export const notFound = (message = "Not found", opts: FactoryOptions = {}) =>
     new AppError({ status: 404, code: opts.code ?? ERROR_CODES.NOT_FOUND, message, details: opts.details });
 
+export const tooManyRequests = (message = "Too many requests, try again later", opts: FactoryOptions = {}) =>
+    new AppError({ status: 429, code: opts.code ?? ERROR_CODES.TOO_MANY_REQUESTS, message, details: opts.details });
+
 export const conflict = (message: string, opts: FactoryOptions & { code: ErrorCode }) =>
     new AppError({ status: 409, code: opts.code, message, details: opts.details });

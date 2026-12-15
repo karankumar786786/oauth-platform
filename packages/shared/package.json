@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@oauth/constants": "workspace:*"
+    "@oauth/constants": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5"

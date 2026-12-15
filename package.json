@@ -7,7 +7,10 @@
   ],
   "scripts": {
     "dev:auth": "bun --filter @oauth/auth-server dev",
-    "typecheck": "bun --filter '*' typecheck"
+    "dev:ui": "bun --filter @oauth/auth-ui dev",
+    "typecheck": "bun --filter '*' typecheck",
+    "test": "bun --filter @oauth/auth-server test",
+    "build:ui": "bun --filter @oauth/auth-ui build"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

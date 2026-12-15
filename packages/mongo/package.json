@@ -1,0 +1,13 @@
+{
+  "name": "@oauth/mongo",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@oauth/shared": "workspace:*",
+    "mongoose": "^9.13.5"
+  }
+}

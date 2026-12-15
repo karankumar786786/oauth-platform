@@ -7,6 +7,7 @@ export const ERROR_CODES = {
     FORBIDDEN: "forbidden",
     NOT_FOUND: "not_found",
     EMAIL_ALREADY_EXISTS: "email_already_exists",
+    TOO_MANY_REQUESTS: "too_many_requests",
     SERVER_ERROR: "server_error",
 } as const;
 
