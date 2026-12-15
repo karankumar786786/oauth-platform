@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError, api } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
-import { isServerPath } from "@/lib/return-to";
 
 export function SignupForm({ returnTo }: { returnTo: string }) {
   const router = useRouter();
@@ -26,15 +25,10 @@ export function SignupForm({ returnTo }: { returnTo: string }) {
     setError(undefined);
     setBusy(true);
     try {
+      // signup also signs the new account in and emails a verification code
       await api.post("/api/identity/signup", { email, password, ...(name ? { name } : {}) });
-      // sign the new account straight in, then continue where they were going
-      await api.post("/api/identity/login", { email, password });
-      if (isServerPath(returnTo)) {
-        window.location.assign(returnTo);
-      } else {
-        router.replace(returnTo);
-        router.refresh();
-      }
+      router.replace(`/verify-email?return_to=${encodeURIComponent(returnTo)}`);
+      router.refresh();
     } catch (err) {
       setError(
         err instanceof ApiError

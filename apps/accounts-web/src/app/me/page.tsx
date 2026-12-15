@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Separator } from "@/components/ui/separator";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -40,9 +41,20 @@ async function Account() {
         <Separator />
         <Row label="Email">
           {user.email}
-          <span className={user.emailVerified ? "ml-2 text-sm text-primary" : "ml-2 text-sm text-muted-foreground"}>
-            {user.emailVerified ? "Verified" : "Not verified"}
-          </span>
+          {user.emailVerified ? (
+            <span className="ml-2 text-sm text-primary">Verified</span>
+          ) : (
+            <Link href="/verify-email?return_to=/me" className="ml-2 text-sm font-medium underline underline-offset-4">
+              Verify
+            </Link>
+          )}
+        </Row>
+        <Separator />
+        <Row label="Phone">
+          {user.phone && user.phoneVerified ? user.phone : <span className="text-muted-foreground">Not added</span>}
+          <Link href="/me/phone" className="ml-2 text-sm font-medium underline underline-offset-4">
+            {user.phone ? "Change" : "Add"}
+          </Link>
         </Row>
         <Separator />
         <Row label="Account ID">

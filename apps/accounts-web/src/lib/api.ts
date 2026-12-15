@@ -53,4 +53,6 @@ export type User = {
   email: string;
   name?: string;
   emailVerified: boolean;
+  phone?: string;
+  phoneVerified: boolean;
 };
