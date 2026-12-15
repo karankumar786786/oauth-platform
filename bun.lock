@@ -66,6 +66,12 @@
     "packages/constants": {
       "name": "@oauth/constants",
     },
+    "packages/events": {
+      "name": "@oauth/events",
+      "dependencies": {
+        "zod": "^4.6.7",
+      },
+    },
     "packages/mongo": {
       "name": "@oauth/mongo",
       "dependencies": {
@@ -291,6 +297,8 @@
     "@oauth/authorization": ["@oauth/authorization@workspace:apps/authorization"],
 
     "@oauth/constants": ["@oauth/constants@workspace:packages/constants"],
+
+    "@oauth/events": ["@oauth/events@workspace:packages/events"],
 
     "@oauth/identity": ["@oauth/identity@workspace:apps/identity"],
 
