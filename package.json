@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:auth": "bun --filter @auth/auth-server dev",
+    "dev:auth": "bun --filter @oauth/auth-server dev",
     "typecheck": "bun --filter '*' typecheck"
   },
   "devDependencies": {
