@@ -8,6 +8,11 @@ export const ERROR_CODES = {
     NOT_FOUND: "not_found",
     EMAIL_ALREADY_EXISTS: "email_already_exists",
     TOO_MANY_REQUESTS: "too_many_requests",
+    // sign-in flow
+    LOGIN_EXPIRED: "login_expired",
+    LOGIN_LOCKED: "login_locked",
+    // one-time codes (email/phone verification, password reset)
+    INVALID_CODE: "invalid_code",
     SERVER_ERROR: "server_error",
 } as const;
 

@@ -51,6 +51,7 @@
       "name": "@oauth/identity",
       "dependencies": {
         "@oauth/constants": "workspace:*",
+        "@oauth/events": "workspace:*",
         "@oauth/mongo": "workspace:*",
         "@oauth/shared": "workspace:*",
         "cookie-parser": "^1.4.7",

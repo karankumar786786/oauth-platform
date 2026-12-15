@@ -1,8 +1,10 @@
 import { connectMongo, disconnectMongo, mongoose, resetTestDatabase } from "@oauth/mongo";
-import { Session, User } from "../src/models";
+import { LoginThrottle, LoginTransaction, OneTimeCode, Session, User } from "../src/models";
 import { app } from "../src/app";
 import { config } from "../src/config";
 import { TestClient, listenOnRandomPort } from "@oauth/shared/testing";
+import { TOPICS } from "@oauth/events";
+import { events } from "../src/lib";
 
 export { TestClient };
 
@@ -15,7 +17,7 @@ export async function startTestServer(): Promise<string> {
 
     await connectMongo(config.MONGO_URI, config.MONGO_DB);
     // Refuses anything but a *_test database, empties it, and builds unique/TTL indexes
-    await resetTestDatabase([User, Session]);
+    await resetTestDatabase([User, Session, LoginTransaction, LoginThrottle, OneTimeCode]);
     await mongoose.connection.collection("rateLimits").deleteMany({});
 
     running = await listenOnRandomPort(app);
@@ -38,12 +40,34 @@ export function uniqueEmail(prefix = "user"): string {
 
 export const PASSWORD = "password123";
 
-// Signs up + logs in a fresh user and returns a client holding their session cookie
+// Signs up a fresh user. Signup signs the new account in, so the client holds its session.
 export async function loggedInClient(base: string, prefix = "user"): Promise<{ client: TestClient; email: string }> {
     const client = new TestClient(base);
     const email = uniqueEmail(prefix);
-    await client.post("/api/identity/signup", { email, password: PASSWORD });
-    const res = await client.post("/api/identity/login", { email, password: PASSWORD });
-    if (res.status !== 200) throw new Error(`login failed in test helper: ${res.status}`);
+    const res = await client.post("/api/identity/signup", { email, password: PASSWORD });
+    if (res.status !== 201) throw new Error(`signup failed in test helper: ${res.status}`);
     return { client, email };
+}
+
+// Identifier-first sign-in: step 1 (email) then step 2 (password). Returns the step-2 response.
+export async function signIn(client: TestClient, email: string, password = PASSWORD) {
+    const start = await client.post("/api/identity/login/start", { email });
+    if (start.status !== 200) throw new Error(`login/start failed: ${start.status}`);
+    return client.post("/api/identity/login/password", { transaction_id: start.body.transaction_id, password });
+}
+
+// The most recent email of a template sent to an address (read from the in-memory event bus)
+export function lastEmail(to: string, template: string) {
+    return events
+        .messages(TOPICS.NOTIFY_EMAIL)
+        .filter((m) => m.payload.to === to && m.payload.template === template)
+        .at(-1)?.payload;
+}
+
+export function lastSms(to: string) {
+    return events.messages(TOPICS.NOTIFY_SMS).filter((m) => m.payload.to === to).at(-1)?.payload;
+}
+
+export function securityEventsFor(userId: string) {
+    return events.messages(TOPICS.SECURITY_EVENTS).filter((m) => m.payload.user_id === userId).map((m) => m.payload.type);
 }

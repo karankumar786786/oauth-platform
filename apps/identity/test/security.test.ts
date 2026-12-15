@@ -30,9 +30,9 @@ describe("CSRF protection on /api/identity", () => {
     });
 
     test("form-encoded body (what an HTML <form> sends) → 400", async () => {
-        const res = await new TestClient(base).request("POST", "/api/identity/login", {
+        const res = await new TestClient(base).request("POST", "/api/identity/login/start", {
             headers: { "content-type": "application/x-www-form-urlencoded" },
-            rawBody: "email=a%40b.com&password=x",
+            rawBody: "email=a%40b.com",
         });
         expect(res.status).toBe(400);
         expect(res.body.error_description).toContain("application/json");

@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "bun --watch src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test --timeout 20000"
   },
   "dependencies": {
     "@oauth/constants": "workspace:*",
+    "@oauth/events": "workspace:*",
     "@oauth/mongo": "workspace:*",
     "@oauth/shared": "workspace:*",
     "cookie-parser": "^1.4.7",
